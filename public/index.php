@@ -49,4 +49,8 @@ $router->patch('/books/{id}', [BooksController::class, 'update'], true);
 $router->delete('/books/{id}', [BooksController::class, 'destroy'], true);
 $router->post('/books/{id}/restore', [BooksController::class, 'restore'], true);
 
+$router->get('/users', [UsersController::class, 'index'], true);
+$router->post('/users/{id}/grant-access', [UsersController::class, 'grantAccess'], true);
+$router->get('/users/{id}/books', [BooksController::class, 'userBooks'], true);
+
 $router->dispatch();

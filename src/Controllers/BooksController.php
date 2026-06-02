@@ -14,10 +14,12 @@ use App\Services\ExternalBookService;
 class BooksController
 {
     private BookService $books;
+    private AccessService $access;
 
     public function __construct()
     {
         $this->books = new BookService();
+        $this->access = new AccessService();
     }
 
     public function index(Request $request): void
@@ -93,5 +95,15 @@ class BooksController
         $bookId = (int) ($params['id'] ?? 0);
         $this->books->restore((int) $user['id'], $bookId);
         Response::json(['status' => 'restored']);
+    }
+
+    public function userBooks(Request $request, array $params): void
+    {
+        $user = $request->getUser();
+        $ownerId = (int) ($params['id'] ?? 0);
+
+        $this->access->ensureAccess($ownerId, (int) $user['id']);
+        $list = $this->books->list($ownerId);
+        Response::json($list);
     }
 }

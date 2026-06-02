@@ -17,3 +17,13 @@ CREATE TABLE books (
   KEY idx_owner_id (owner_id),
   CONSTRAINT fk_books_owner FOREIGN KEY (owner_id) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE access_grants (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  owner_id INT NOT NULL,
+  grantee_id INT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uniq_owner_grantee (owner_id, grantee_id),
+  CONSTRAINT fk_access_owner FOREIGN KEY (owner_id) REFERENCES users(id),
+  CONSTRAINT fk_access_grantee FOREIGN KEY (grantee_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
