@@ -15,11 +15,13 @@ class BooksController
 {
     private BookService $books;
     private AccessService $access;
+    private ExternalBookService $external;
 
     public function __construct()
     {
         $this->books = new BookService();
         $this->access = new AccessService();
+        $this->external = new ExternalBookService();
     }
 
     public function index(Request $request): void
@@ -105,5 +107,57 @@ class BooksController
         $this->access->ensureAccess($ownerId, (int) $user['id']);
         $list = $this->books->list($ownerId);
         Response::json($list);
+    }
+
+    public function searchExternal(Request $request): void
+    {
+        $query = $request->getQuery('q');
+        if ($query === null || trim($query) === '') {
+            throw new HttpException(422, 'Query is required');
+        }
+
+        $result = $this->external->search($query);
+        Response::json($result);
+    }
+
+    public function importExternal(Request $request): void
+    {
+        $user = $request->getUser();
+        $data = $request->getJson();
+        if ($data === []) {
+            $data = $request->getPost();
+        }
+
+        $externalId = $data['external_id'] ?? $data['uuid'] ?? null;
+        $url = $data['url'] ?? null;
+        $title = $data['title'] ?? null;
+
+        if (!$url && $externalId && filter_var((string) $externalId, FILTER_VALIDATE_URL)) {
+            $url = (string) $externalId;
+        }
+
+        if (($url === null || $title === null) && $externalId !== null) {
+            $resolved = $this->external->findByExternalId((string) $externalId, $title);
+            if ($resolved !== null) {
+                $url = $url ?? $resolved['url'] ?? null;
+                $title = $title ?? $resolved['title'] ?? null;
+                $externalId = $resolved['external_id'] ?? $externalId;
+            }
+        }
+
+        if (!$url) {
+            throw new HttpException(422, 'url or external_id is required');
+        }
+
+        $title = $title ?? 'Imported book';
+        $externalId = $externalId !== null ? (string) $externalId : (string) $url;
+
+        $book = $this->books->create(
+            (int) $user['id'],
+            $title,
+            $url,
+            $externalId
+        );
+        Response::json($book, 201);
     }
 }
