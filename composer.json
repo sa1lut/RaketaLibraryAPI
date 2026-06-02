@@ -1,0 +1,31 @@
+{
+  "name": "testtask/raketa-library-api",
+  "type": "project",
+  "require": {
+    "php": "^8.2",
+    "ext-pdo": "*",
+    "firebase/php-jwt": "^6.11",
+    "vlucas/phpdotenv": "^5.6"
+  },
+  "require-dev": {
+    "friendsofphp/php-cs-fixer": "^3.64"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "src/"
+    }
+  },
+  "scripts": {
+    "cs:check": "php-cs-fixer fix --dry-run --diff",
+    "cs:fix": "php-cs-fixer fix"
+  },
+  "config": {
+    "policy": {
+      "advisories": {
+        "ignore": [
+          "PKSA-y2cr-5h3j-g3ys"
+        ]
+      }
+    }
+  }
+}

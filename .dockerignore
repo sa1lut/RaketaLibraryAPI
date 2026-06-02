@@ -1,0 +1,4 @@
+.git
+storage/logs/*.log
+vendor
+node_modules
