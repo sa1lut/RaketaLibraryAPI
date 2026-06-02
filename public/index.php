@@ -41,4 +41,12 @@ $router->setAuthGuard(function (Request $request): array {
 $router->post('/auth/login', [AuthController::class, 'login']);
 $router->post('/auth/register', [AuthController::class, 'register']);
 
+$router->get('/books', [BooksController::class, 'index'], true);
+$router->post('/books', [BooksController::class, 'store'], true);
+$router->get('/books/{id}', [BooksController::class, 'show'], true);
+$router->put('/books/{id}', [BooksController::class, 'update'], true);
+$router->patch('/books/{id}', [BooksController::class, 'update'], true);
+$router->delete('/books/{id}', [BooksController::class, 'destroy'], true);
+$router->post('/books/{id}/restore', [BooksController::class, 'restore'], true);
+
 $router->dispatch();
