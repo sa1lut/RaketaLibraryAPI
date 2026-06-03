@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\User;
 use App\Repositories\UserRepository;
 
 class UserService
@@ -17,6 +18,7 @@ class UserService
 
     public function listUsers(): array
     {
-        return $this->users->all();
+        $users = $this->users->all();
+        return array_map(static fn(User $user): array => $user->toArray(), $users);
     }
 }

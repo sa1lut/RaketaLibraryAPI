@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\HttpException;
+use App\Models\Book;
 use App\Repositories\BookRepository;
 use App\Validation\Validator;
 
@@ -19,7 +20,8 @@ class BookService
 
     public function list(int $ownerId): array
     {
-        return $this->books->listByOwner($ownerId);
+        $books = $this->books->listByOwner($ownerId);
+        return array_map(static fn(Book $book): array => $book->toListItem(), $books);
     }
 
     public function create(int $ownerId, string $title, ?string $url, ?string $externalId = null): array
@@ -30,7 +32,8 @@ class BookService
         $title = Validator::requiredString(['title' => $title], 'title', 1, 255);
         $url = $url !== null ? Validator::optionalString(['url' => $url], 'url', 1000000) : null;
 
-        return $this->books->create($ownerId, $title, $url, $externalId);
+        $book = $this->books->create($ownerId, $title, $url, $externalId);
+        return $book->toPublicArray();
     }
 
     public function get(int $ownerId, int $bookId): array
@@ -40,7 +43,7 @@ class BookService
             throw new HttpException(404, 'Book not found');
         }
 
-        return ['title' => $book['title'], 'url' => $book['url']];
+        return $book->toDetails();
     }
 
     public function update(int $ownerId, int $bookId, ?string $title, ?string $url): array
@@ -64,10 +67,11 @@ class BookService
             throw new HttpException(404, 'Book not found');
         }
 
-        $finalTitle = $title ?? $existing['title'];
-        $finalText = $url ?? $existing['url'];
+        $finalTitle = $title ?? $existing->getTitle();
+        $finalText = $url ?? $existing->getUrl();
 
-        return $this->books->update($bookId, $ownerId, $finalTitle, $finalText);
+        $book = $this->books->update($bookId, $ownerId, $finalTitle, $finalText);
+        return $book->toPublicArray();
     }
 
     public function softDelete(int $ownerId, int $bookId): void
@@ -83,7 +87,7 @@ class BookService
     public function restore(int $ownerId, int $bookId): void
     {
         $book = $this->books->findByOwner($bookId, $ownerId, true);
-        if (!$book || $book['deleted_at'] === null) {
+        if (!$book || $book->getDeletedAt() === null) {
             throw new HttpException(404, 'Book not found or not deleted');
         }
 

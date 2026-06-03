@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Core\HttpException;
 use App\Core\Request;
+use App\Models\User;
 use App\Repositories\UserRepository;
 use App\Validation\Validator;
 use Firebase\JWT\JWT;
@@ -43,11 +44,12 @@ class AuthService
     public function login(string $login, string $password): array
     {
         $user = $this->users->findByLogin($login);
-        if (!$user || !password_verify($password, $user['password_hash'])) {
+        $passwordHash = $user ? $user->getPasswordHash() : null;
+        if (!$user || $passwordHash === null || !password_verify($password, $passwordHash)) {
             throw new HttpException(401, 'Invalid credentials');
         }
 
-        return ['token' => $this->issueToken(['id' => $user['id'], 'login' => $user['login']])];
+        return ['token' => $this->issueToken($user)];
     }
 
     public function requireUser(Request $request): array
@@ -78,16 +80,16 @@ class AuthService
             throw new HttpException(401, 'User not found');
         }
 
-        return $user;
+        return $user->toArray();
     }
 
-    private function issueToken(array $user): string
+    private function issueToken(User $user): string
     {
         $ttlMinutes = (int) (getenv('JWT_TTL_MINUTES') ?: 1440);
         $now = time();
         $payload = [
-            'sub' => $user['id'],
-            'login' => $user['login'],
+            'sub' => $user->getId(),
+            'login' => $user->getLogin(),
             'iat' => $now,
             'exp' => $now + ($ttlMinutes * 60),
         ];
